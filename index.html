@@ -73,24 +73,20 @@
 <!-- Customer account modal -->
 <div class="modalback" id="authModal"><div class="modal"><div class="modalHead"><h2>🎀 حساب کاربری دردونه</h2><button class="close" data-close="authModal">×</button></div>
   <div id="authForms">
-    <div class="authNotice">ثبت‌نام با تأیید شماره موبایل انجام می‌شود. <b>وضعیت سرویس OTP: در انتظار بررسی و تأیید الگو توسط SMS.ir.</b> پس از تأیید الگو، ارسال کد فعال می‌شود. ورود به حساب‌های ساخته‌شده با شماره موبایل یا کد دردونه و رمز عبور امکان‌پذیر است.</div>
+    <div class="authNotice">بدون رمز عبور؛ ورود و ثبت‌نام با کد یک‌بارمصرف پیامکی انجام می‌شود. در همین مرورگر، بعد از ورود حساب شما به خاطر سپرده می‌شود. برای ورود از دستگاه دیگر، کد تازه به شماره موبایل شما ارسال خواهد شد.</div>
     <div class="authTabs"><button class="authTab active" id="showLoginTab" type="button">ورود</button><button class="authTab" id="showRegisterTab" type="button">ثبت‌نام</button></div>
     <form id="loginForm">
-      <div class="field"><label for="loginIdentifier">شماره موبایل یا کد دردونه</label><input id="loginIdentifier" name="identifier" required autocomplete="username" placeholder="09123456789 یا کد دردونه"></div>
-      <div class="field"><label for="loginPassword">رمز عبور</label><input id="loginPassword" name="password" type="password" required autocomplete="current-password" minlength="8" placeholder="رمز عبور حساب"></div>
+      <div class="field"><label for="loginPhone">شماره موبایل</label><input id="loginPhone" name="phone" required inputmode="tel" autocomplete="tel" maxlength="16" placeholder="مثلاً 09123456789"></div>
+      <button id="sendLoginOtpBtn" class="primary" type="button" style="width:100%">ارسال کد ورود</button>
+      <div id="loginOtpWrap" class="field hidden" style="margin-top:14px"><label for="loginOtpCode">کد پیامک‌شده (۵ رقم)</label><div class="otpRow"><input id="loginOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="5" placeholder="کد ۵ رقمی"><button id="verifyLoginOtpBtn" type="button">تأیید و ورود</button></div></div>
       <div id="loginStatus" class="authStatus" aria-live="polite"></div>
-      <button class="primary" type="submit" style="width:100%">ورود به حساب</button>
     </form>
     <form id="registerForm" class="hidden">
-      <div class="field"><label for="registerPhone">شماره موبایل</label><div class="otpRow"><input id="registerPhone" name="phone" required inputmode="tel" autocomplete="tel" maxlength="16" placeholder="مثلاً 09123456789"><button id="sendRegisterOtpBtn" type="button">درخواست کد تأیید</button></div></div>
-      <div id="registerOtpWrap" class="field hidden"><label for="registerOtpCode">کد پیامک‌شده (۵ رقم)</label><div class="otpRow"><input id="registerOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="5" placeholder="کد ۵ رقمی"><button id="verifyRegisterOtpBtn" type="button">تأیید کد</button></div></div>
-      <div id="registerOtpStatus" class="otpStatus pending" aria-live="polite">سرویس پیامکی در انتظار تأیید الگوی OTP توسط SMS.ir است.</div>
-      <div id="registerPasswordFields" class="hidden">
-        <div class="field"><label for="registerPassword">انتخاب رمز عبور</label><input id="registerPassword" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر"></div>
-        <div class="field"><label for="registerPassword2">تکرار رمز عبور</label><input id="registerPassword2" name="password2" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کن"></div>
-        <div id="registerStatus" class="authStatus" aria-live="polite"></div>
-        <button class="primary" type="submit" style="width:100%">ساخت حساب کاربری</button>
-      </div>
+      <div class="field"><label for="registerFullName">نام و نام خانوادگی (اختیاری)</label><input id="registerFullName" name="full_name" maxlength="70" autocomplete="name" placeholder="نام شما"></div>
+      <div class="field"><label for="registerPhone">شماره موبایل</label><input id="registerPhone" name="phone" required inputmode="tel" autocomplete="tel" maxlength="16" placeholder="مثلاً 09123456789"></div>
+      <button id="sendRegisterOtpBtn" class="primary" type="button" style="width:100%">ارسال کد ثبت‌نام</button>
+      <div id="registerOtpWrap" class="field hidden" style="margin-top:14px"><label for="registerOtpCode">کد پیامک‌شده (۵ رقم)</label><div class="otpRow"><input id="registerOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="5" placeholder="کد ۵ رقمی"><button id="verifyRegisterOtpBtn" type="button">تأیید و ساخت حساب</button></div></div>
+      <div id="registerOtpStatus" class="otpStatus pending" aria-live="polite">برای ساخت حساب، شماره موبایل خود را تأیید کنید.</div>
     </form>
   </div>
   <div id="accountPanel" class="hidden">
@@ -116,9 +112,13 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_sW4qi3I10mi8z3P5LwrM_g_OYms3vFl';
 const STORAGE_BUCKET='dardone-products';
 const CUSTOMER_AUTH_URL=`${SUPABASE_URL}/functions/v1/customer-auth`;
 const OTP_FUNCTION_URL=`${SUPABASE_URL}/functions/v1/send-otp`;
-const supabase=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+// Supabase Auth persists the session in this browser and refreshes it automatically.
+// GitHub Pages is static hosting; this is browser storage, not an HttpOnly server cookie.
+const supabase=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
 let products=[],cart={},activeCategory='همه',searchText='',toastTimer,currentCustomer=null;
-let registerOtpRequestedPhone='',registerVerifiedPhone='',registerVerificationToken='';
+let registerOtpRequestedPhone='',loginOtpRequestedPhone='';
 function money(n){return Number(n||0).toLocaleString('fa-IR')+' تومان'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function pic(p,small=false){return p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<span class="placeholder" style="font-size:${small?'28':'76'}px">${esc(p.emoji||'👚')}</span>`}
@@ -126,78 +126,60 @@ function notify(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show
 function friendlyError(error){const m=String(error?.message||error||'');if(/Failed to fetch|NetworkError|AbortError|aborted/i.test(m))return 'ارتباط با فروشگاه برقرار نشد. اینترنت را بررسی کن و دوباره تلاش کن.';if(/row-level security|permission denied|not allowed/i.test(m))return 'در حال حاضر دسترسی به این بخش ممکن نیست. کمی بعد دوباره تلاش کن.';return 'در انجام درخواست مشکلی پیش آمد. لطفاً کمی بعد دوباره تلاش کن.'}
 function normalizePhone(value){let d=String(value||'').replace(/[۰-۹]/g,x=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(x))).replace(/[٠-٩]/g,x=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace(/[^\d+]/g,'');if(d.startsWith('+98'))d='0'+d.slice(3);else if(d.startsWith('0098'))d='0'+d.slice(4);else if(d.startsWith('98')&&d.length===12)d='0'+d.slice(2);return /^09\d{9}$/.test(d)?d:null}
 function setAuthStatus(id,message,type=''){const el=$(id);el.textContent=message;el.className='authStatus'+(type?' '+type:'')}
-function showAuthTab(tab){const login=tab==='login';$('#loginForm').classList.toggle('hidden',!login);$('#registerForm').classList.toggle('hidden',login);$('#showLoginTab').classList.toggle('active',login);$('#showRegisterTab').classList.toggle('active',!login);setAuthStatus('#loginStatus','');setAuthStatus('#registerStatus','');if(!login)setRegisterOtpStatus('برای ثبت‌نام، شماره موبایل خود را با پیامک تأیید کنید.','pending')}
-function updateAuthUI(){const signedIn=Boolean(currentCustomer);$('#authBtn').textContent=signedIn?'حساب من':'ورود / ثبت‌نام';$('#authForms').classList.toggle('hidden',signedIn);$('#accountPanel').classList.toggle('hidden',!signedIn);if(signedIn){$('#accountDetails').innerHTML=`نام: <b>${esc(currentCustomer.full_name||'کاربر دردونه')}</b><br>شماره موبایل: <b dir="ltr">${esc(currentCustomer.phone)}</b><br>کد دردونه: <b dir="ltr">${esc(currentCustomer.dardone_code)}</b>`}}
+function setOtpStatus(id,message,type=''){const el=$(id);el.textContent=message;el.className='otpStatus'+(type?' '+type:'')}
+function showAuthTab(tab){const login=tab==='login';$('#loginForm').classList.toggle('hidden',!login);$('#registerForm').classList.toggle('hidden',login);$('#showLoginTab').classList.toggle('active',login);$('#showRegisterTab').classList.toggle('active',!login);setAuthStatus('#loginStatus','');setOtpStatus('#registerOtpStatus','برای ساخت حساب، شماره موبایل خود را تأیید کنید.','pending')}
+function updateAuthUI(){const signedIn=Boolean(currentCustomer);$('#authBtn').textContent=signedIn?'حساب من':'ورود / ثبت‌نام';$('#authForms').classList.toggle('hidden',signedIn);$('#accountPanel').classList.toggle('hidden',!signedIn);if(signedIn){$('#accountDetails').innerHTML=`نام: <b>${esc(currentCustomer.full_name||'کاربر دردونه')}</b><br>شماره موبایل: <b dir="ltr">${esc(currentCustomer.phone)}</b><br>کد دردونه: <b dir="ltr">${esc(currentCustomer.dardone_code)}</b><br><small>ورود این مرورگر حفظ می‌شود؛ برای دستگاه دیگر کد پیامکی لازم است.</small>`}}
 async function customerAuth(action,payload){const response=await fetch(CUSTOMER_AUTH_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...payload})});let data={};try{data=await response.json()}catch{}if(!response.ok||!data.success)throw new Error(data.error||'ارتباط با سرویس حساب کاربری برقرار نشد.');return data}
-async function applyCustomerSession(data){if(data.session?.access_token&&data.session?.refresh_token){const {error}=await supabase.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});if(error)throw error}currentCustomer=data.customer||null;updateAuthUI()}
+async function applyCustomerSession(data){if(!data.session?.access_token||!data.session?.refresh_token)throw new Error('ورود انجام نشد؛ نشست امن از سرور دریافت نشد.');const {error}=await supabase.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});if(error)throw error;currentCustomer=data.customer||null;updateAuthUI()}
 async function callOtp(action,phone,code=''){
   const response=await fetch(OTP_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,phone,code})});
   let data={};try{data=await response.json()}catch{}
   if(!response.ok||!data.success)throw new Error(data.error||'ارتباط با سرویس پیامکی برقرار نشد.');
   return data;
 }
-function setRegisterOtpStatus(message,type=''){const el=$('#registerOtpStatus');el.textContent=message;el.className='otpStatus'+(type?' '+type:'')}
-function clearRegisterVerification(message='شماره موبایل تغییر کرد؛ دوباره کد تأیید بگیر.'){
-  registerVerifiedPhone='';registerVerificationToken='';
-  $('#registerPasswordFields').classList.add('hidden');
-  $('#registerOtpCode').value='';
-  if(message)setRegisterOtpStatus(message,'error');
-}
 async function sendRegisterOtp(){
   const phone=normalizePhone($('#registerPhone').value);
-  if(!phone){setRegisterOtpStatus('شماره موبایل معتبر ایران وارد کن؛ مانند 09123456789.','error');return}
-  registerOtpRequestedPhone='';registerVerifiedPhone='';registerVerificationToken='';
-  $('#registerOtpWrap').classList.add('hidden');
-  $('#registerPasswordFields').classList.add('hidden');
-  const button=$('#sendRegisterOtpBtn');
-  button.disabled=true;button.textContent='در حال ارسال کد...';
-  setRegisterOtpStatus('در حال ارسال پیامک تأیید...','pending');
-  try{
-    const result=await callOtp('send',phone);
-    registerOtpRequestedPhone=phone;
-    $('#registerOtpWrap').classList.remove('hidden');
-    $('#registerOtpCode').value='';
-    setRegisterOtpStatus(result.message||'کد تأیید پیامکی ارسال شد. تا ۵ دقیقه اعتبار دارد.','ok');
-    $('#registerOtpCode').focus();
-  }catch(error){
-    setRegisterOtpStatus(error.message||'ارسال پیامک انجام نشد. کمی بعد دوباره تلاش کن.','error');
-  }finally{
-    button.disabled=false;button.textContent='ارسال دوباره کد';
-  }
+  if(!phone){setOtpStatus('#registerOtpStatus','شماره موبایل معتبر ایران وارد کن؛ مانند 09123456789.','error');return}
+  registerOtpRequestedPhone='';$('#registerOtpWrap').classList.add('hidden');$('#registerOtpCode').value='';
+  const button=$('#sendRegisterOtpBtn');button.disabled=true;button.textContent='در حال ارسال…';
+  setOtpStatus('#registerOtpStatus','در حال ارسال کد ثبت‌نام…','pending');
+  try{const result=await callOtp('send',phone);registerOtpRequestedPhone=phone;$('#registerOtpWrap').classList.remove('hidden');setOtpStatus('#registerOtpStatus',result.message||'کد پیامکی ارسال شد؛ تا ۵ دقیقه اعتبار دارد.','ok');$('#registerOtpCode').focus()}
+  catch(error){setOtpStatus('#registerOtpStatus',error.message||'ارسال کد انجام نشد.','error')}
+  finally{button.disabled=false;button.textContent='ارسال دوباره کد'}
 }
 async function verifyRegisterOtp(){
   const phone=normalizePhone($('#registerPhone').value),code=$('#registerOtpCode').value.trim();
-  if(!phone){setRegisterOtpStatus('ابتدا شماره موبایل معتبر وارد کن.','error');return}
-  if(phone!==registerOtpRequestedPhone){setRegisterOtpStatus('شماره با شماره دریافت‌کننده پیامک یکسان نیست؛ کد جدید بگیر.','error');return}
-  if(!/^\d{5}$/.test(code)){setRegisterOtpStatus('کد تأیید باید ۵ رقم باشد.','error');return}
-  const button=$('#verifyRegisterOtpBtn');button.disabled=true;button.textContent='در حال بررسی...';
+  if(!phone||phone!==registerOtpRequestedPhone){setOtpStatus('#registerOtpStatus','شماره موبایل تغییر کرده؛ برای شماره جدید کد بگیر.','error');return}
+  if(!/^\d{5}$/.test(code)){setOtpStatus('#registerOtpStatus','کد تأیید باید ۵ رقم باشد.','error');return}
+  const button=$('#verifyRegisterOtpBtn');button.disabled=true;button.textContent='در حال تأیید…';
   try{
-    const result=await callOtp('verify',phone,code);
-    if(!result.verification_token)throw new Error('تأیید انجام شد اما مجوز ثبت‌نام از سرور دریافت نشد؛ دوباره کد بگیر.');
-    registerVerifiedPhone=phone;registerVerificationToken=result.verification_token;
-    $('#registerPasswordFields').classList.remove('hidden');
-    setRegisterOtpStatus('شماره موبایل تأیید شد. حالا رمز عبورت را انتخاب کن.','ok');$('#registerPassword').focus();
-  }catch(error){registerVerifiedPhone='';registerVerificationToken='';$('#registerPasswordFields').classList.add('hidden');setRegisterOtpStatus(error.message||'کد تأیید صحیح نیست.','error')}
-  finally{button.disabled=false;button.textContent='تأیید کد'}
+    const verified=await callOtp('verify',phone,code);
+    setOtpStatus('#registerOtpStatus','شماره تأیید شد؛ در حال ساخت حساب بدون رمز عبور…','pending');
+    const data=await customerAuth('register',{phone,full_name:$('#registerFullName').value.trim(),verification_token:verified.verification_token});
+    await applyCustomerSession(data);$('#registerForm').reset();$('#registerOtpWrap').classList.add('hidden');registerOtpRequestedPhone='';
+    if(data.customer?.dardone_code){$('#accountDetails').innerHTML+=`<div class="dardoneCode"><small>کد اختصاصی دردونه شما</small><strong>${esc(data.customer.dardone_code)}</strong><small>این کد را برای مراجعه به پشتیبانی نگه دار.</small></div>`}
+    notify('حساب دردونه ساخته شد و وارد شدی 🎀');
+  }catch(error){setOtpStatus('#registerOtpStatus',error.message||'تأیید یا ساخت حساب انجام نشد.','error')}
+  finally{button.disabled=false;button.textContent='تأیید و ساخت حساب'}
 }
-async function submitRegister(e){
-  e.preventDefault();
-  const fd=new FormData(e.currentTarget),phone=normalizePhone(fd.get('phone')),password=String(fd.get('password')||''),password2=String(fd.get('password2')||'');
-  if(!phone){setAuthStatus('#registerStatus','شماره موبایل معتبر ایران وارد کن؛ مانند 09123456789.','error');return}
-  if(!registerVerificationToken||registerVerifiedPhone!==phone){setAuthStatus('#registerStatus','ابتدا باید کد پیامک‌شده را تأیید کنی.','error');return}
-  if(password.length<8){setAuthStatus('#registerStatus','رمز عبور باید حداقل ۸ کاراکتر باشد.','error');return}
-  if(password!==password2){setAuthStatus('#registerStatus','تکرار رمز عبور با رمز اصلی یکسان نیست.','error');return}
-  const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='در حال ساخت حساب...';
-  try{
-    const data=await customerAuth('register',{phone,password,verification_token:registerVerificationToken});
-    await applyCustomerSession(data);e.currentTarget.reset();
-    registerOtpRequestedPhone='';registerVerifiedPhone='';registerVerificationToken='';
-    if(data.customer?.dardone_code){$('#accountDetails').innerHTML+=`<div class="dardoneCode"><small>کد اختصاصی دردونه شما</small><strong>${esc(data.customer.dardone_code)}</strong><small>این کد را نگه دار؛ برای ورود همراه رمز عبور قابل استفاده است.</small></div>`}
-    notify('حساب دردونه با موفقیت ساخته شد 🎀');
-  }catch(err){setAuthStatus('#registerStatus',err.message||'ساخت حساب انجام نشد.','error')}
-  finally{button.disabled=false;button.textContent='ساخت حساب کاربری'}
+async function sendLoginOtp(){
+  const phone=normalizePhone($('#loginPhone').value);
+  if(!phone){setAuthStatus('#loginStatus','شماره موبایل معتبر ایران وارد کن؛ مانند 09123456789.','error');return}
+  loginOtpRequestedPhone='';$('#loginOtpWrap').classList.add('hidden');$('#loginOtpCode').value='';
+  const button=$('#sendLoginOtpBtn');button.disabled=true;button.textContent='در حال ارسال…';setAuthStatus('#loginStatus','در حال ارسال کد ورود…','');
+  try{const result=await callOtp('send',phone);loginOtpRequestedPhone=phone;$('#loginOtpWrap').classList.remove('hidden');setAuthStatus('#loginStatus',result.message||'کد ورود ارسال شد؛ تا ۵ دقیقه اعتبار دارد.','ok');$('#loginOtpCode').focus()}
+  catch(error){setAuthStatus('#loginStatus',error.message||'ارسال کد ورود انجام نشد.','error')}
+  finally{button.disabled=false;button.textContent='ارسال دوباره کد ورود'}
 }
-async function submitLogin(e){e.preventDefault();const fd=new FormData(e.currentTarget),identifier=String(fd.get('identifier')||'').trim(),password=String(fd.get('password')||'');if(!identifier||!password){setAuthStatus('#loginStatus','شناسه ورود و رمز عبور را وارد کن.','error');return}const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='در حال ورود...';try{const data=await customerAuth('login',{identifier,password});await applyCustomerSession(data);e.currentTarget.reset();notify('با موفقیت وارد حساب شدی 💗');}catch(err){setAuthStatus('#loginStatus',err.message||'ورود انجام نشد.','error')}finally{button.disabled=false;button.textContent='ورود به حساب'}}
+async function verifyLoginOtp(){
+  const phone=normalizePhone($('#loginPhone').value),code=$('#loginOtpCode').value.trim();
+  if(!phone||phone!==loginOtpRequestedPhone){setAuthStatus('#loginStatus','شماره موبایل تغییر کرده؛ برای شماره جدید کد بگیر.','error');return}
+  if(!/^\d{5}$/.test(code)){setAuthStatus('#loginStatus','کد تأیید باید ۵ رقم باشد.','error');return}
+  const button=$('#verifyLoginOtpBtn');button.disabled=true;button.textContent='در حال ورود…';
+  try{const verified=await callOtp('verify',phone,code);const data=await customerAuth('login',{phone,verification_token:verified.verification_token});await applyCustomerSession(data);$('#loginForm').reset();$('#loginOtpWrap').classList.add('hidden');loginOtpRequestedPhone='';notify('خوش آمدی! وارد حساب دردونه شدی 💗')}
+  catch(error){setAuthStatus('#loginStatus',error.message||'ورود انجام نشد.','error')}
+  finally{button.disabled=false;button.textContent='تأیید و ورود'}
+}
 async function restoreCustomer(){if(!supabase)return;const {data:{session}}=await supabase.auth.getSession();if(!session)return;const {data,error}=await supabase.from('customer_profiles').select('phone,dardone_code,full_name').eq('user_id',session.user.id).maybeSingle();if(!error&&data){currentCustomer=data;updateAuthUI()}}
 function fromDbProduct(p){return {id:p.id,name:p.name,price:Number(p.price),stock:Number(p.stock),category:p.category||'سایر',tag:p.tag||'',desc:p.description||'',emoji:'👚',image:p.image_url||'',sizes:Array.isArray(p.sizes)?p.sizes:[],colors:Array.isArray(p.colors)?p.colors:[]}}
 function fromDbOrder(o){return {id:o.id,code:o.code,name:o.buyer_name,phone:o.buyer_phone,address:o.buyer_address,items:Array.isArray(o.items)?o.items:[],total:Number(o.total),status:o.status||'ثبت آزمایشی',date:o.created_at?new Date(o.created_at).toLocaleString('fa-IR'):''}}
@@ -307,11 +289,14 @@ $('#cartItems').addEventListener('click',e=>{const q=e.target.closest('[data-qty
 $('#authBtn').addEventListener('click',()=>{updateAuthUI();openModal('authModal');if(!currentCustomer)showAuthTab('login')});
 $('#showLoginTab').addEventListener('click',()=>showAuthTab('login'));
 $('#showRegisterTab').addEventListener('click',()=>showAuthTab('register'));
-$('#registerForm').addEventListener('submit',submitRegister);
 $('#sendRegisterOtpBtn').addEventListener('click',sendRegisterOtp);
 $('#verifyRegisterOtpBtn').addEventListener('click',verifyRegisterOtp);
-$('#registerPhone').addEventListener('input',()=>{const phone=normalizePhone($('#registerPhone').value);if(registerVerifiedPhone&&phone!==registerVerifiedPhone)clearRegisterVerification();if(registerOtpRequestedPhone&&phone!==registerOtpRequestedPhone){registerOtpRequestedPhone='';$('#registerOtpWrap').classList.add('hidden');clearRegisterVerification('شماره موبایل عوض شده است؛ برای شماره جدید کد بگیر.')}});
-$('#loginForm').addEventListener('submit',submitLogin);
+$('#registerPhone').addEventListener('input',()=>{const phone=normalizePhone($('#registerPhone').value);if(registerOtpRequestedPhone&&phone!==registerOtpRequestedPhone){registerOtpRequestedPhone='';$('#registerOtpWrap').classList.add('hidden');$('#registerOtpCode').value='';setOtpStatus('#registerOtpStatus','شماره موبایل عوض شد؛ برای شماره جدید کد بگیر.','error')}});
+$('#sendLoginOtpBtn').addEventListener('click',sendLoginOtp);
+$('#verifyLoginOtpBtn').addEventListener('click',verifyLoginOtp);
+$('#loginPhone').addEventListener('input',()=>{const phone=normalizePhone($('#loginPhone').value);if(loginOtpRequestedPhone&&phone!==loginOtpRequestedPhone){loginOtpRequestedPhone='';$('#loginOtpWrap').classList.add('hidden');$('#loginOtpCode').value='';setAuthStatus('#loginStatus','شماره موبایل عوض شد؛ برای شماره جدید کد بگیر.','error')}});
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();if($('#loginOtpWrap').classList.contains('hidden'))sendLoginOtp();else verifyLoginOtp()});
+$('#registerForm').addEventListener('submit',e=>{e.preventDefault();if($('#registerOtpWrap').classList.contains('hidden'))sendRegisterOtp();else verifyRegisterOtp()});
 $('#logoutBtn').addEventListener('click',async()=>{try{await supabase.auth.signOut();currentCustomer=null;updateAuthUI();closeModal('authModal');notify('از حساب خارج شدی.')}catch(err){notify('خروج انجام نشد: '+friendlyError(err))}});
 $('#copyDardoneCode').addEventListener('click',async()=>{if(!currentCustomer?.dardone_code)return;try{await navigator.clipboard.writeText(currentCustomer.dardone_code);notify('کد دردونه کپی شد.')}catch{notify('کپی خودکار ممکن نیست؛ کد را دستی یادداشت کن.')}});
 $('#checkoutBtn').addEventListener('click',()=>{if(!cartCount())return;closeModal('cartModal');if(!currentCustomer){openModal('authModal');showAuthTab('login');setAuthStatus('#loginStatus','برای ثبت سفارش ابتدا وارد حساب شو یا ثبت‌نام کن.','error');return}$('#checkoutCustomerPhone').textContent=currentCustomer.phone;$('#checkoutBuyerName').value=currentCustomer.full_name||'';openModal('checkoutModal')});
