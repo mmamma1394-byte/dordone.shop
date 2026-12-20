@@ -24,6 +24,34 @@
 .loadSpinner{display:inline-block;width:17px;height:17px;border:2px solid #f0d7e0;border-top-color:#d87396;border-radius:50%;vertical-align:middle;margin-left:8px;animation:dordoneSpin .8s linear infinite}
 @keyframes dordoneSpin{to{transform:rotate(360deg)}}
 @media(max-width:650px){.loadStatus{align-items:flex-start;flex-direction:column}}
+
+/* Product detail page */
+.productDetailPage{padding:28px 0 55px;min-height:55vh}
+.productPic{border:0;width:100%;padding:0;cursor:pointer;color:inherit;font:inherit;text-align:center}.addBtn{width:auto;min-width:66px;padding:0 10px;font-size:11px}.detailBack{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;color:#946d7d;font-size:12px;font-weight:700;margin-bottom:18px}
+.detailLayout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:var(--shadow)}
+.detailPhoto{min-height:420px;max-height:620px;border-radius:20px;overflow:hidden;background:linear-gradient(145deg,#fff1f5,#f7e9ed);display:grid;place-items:center;position:relative}
+.detailPhoto img{width:100%;height:100%;max-height:620px;min-height:420px;object-fit:contain;background:#fff}
+.detailPhoto .placeholder{font-size:125px}
+.detailInfo{padding:8px 4px;min-width:0}
+.detailTag{display:inline-block;background:#fff0f4;color:#b86583;border-radius:20px;padding:7px 12px;font-size:11px;margin-bottom:10px}
+.detailInfo h1{font-size:clamp(23px,3vw,32px);line-height:1.6;margin:0 0 10px}
+.detailDescription{color:#857780;line-height:2.1;font-size:13px;white-space:pre-line;margin:8px 0 20px}
+.detailPrice{font-size:25px;font-weight:900;color:#bd6684;margin:13px 0}
+.detailPrice small{font-size:12px;color:#998891;font-weight:500}
+.detailStock{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid #e8eee8;background:#f8fcf8;color:#547a5a;border-radius:13px;font-size:12px;margin:14px 0 20px}
+.detailStock.out{background:#fff6f6;border-color:#f0d7d7;color:#b45b67}
+.choiceBlock{margin:18px 0}
+.choiceTitle{font-size:13px;font-weight:800;color:#6e5963;margin-bottom:10px}
+.choiceOptions{display:flex;flex-wrap:wrap;gap:8px}
+.choiceBtn{border:1px solid var(--line);background:#fff;color:#76666e;padding:9px 14px;border-radius:11px;font-size:12px;min-width:44px}
+.choiceBtn.active{background:#fff0f4;border-color:#e39ab1;color:#b45477;box-shadow:0 0 0 2px #fcebf0}
+.choiceEmpty{font-size:11px;color:#a08f96;background:#fffafb;border:1px dashed #ead9df;border-radius:11px;padding:10px 12px}
+.detailAdd{width:100%;margin-top:14px;padding:15px}
+.detailAdd:disabled{opacity:.5;cursor:not-allowed}
+.detailMeta{font-size:11px;color:#a18e97;line-height:1.9;margin-top:12px}
+.cartVariant{font-size:10px;color:#967d88;line-height:1.8;margin-top:4px}
+@media(max-width:760px){.detailLayout{grid-template-columns:1fr;gap:20px;padding:13px}.detailPhoto,.detailPhoto img{min-height:270px;max-height:420px}.detailPhoto .placeholder{font-size:90px}.detailInfo{padding:5px 3px}.detailPrice{font-size:22px}}
+
 </style>
 </head>
 <body>
@@ -38,8 +66,9 @@
 <section class="wrap benefits"><div class="benefit"><div class="bicon">🎀</div><div><b>انتخاب‌های دوست‌داشتنی</b><small>مدل‌های متنوع و جذاب</small></div></div><div class="benefit"><div class="bicon">💌</div><div><b>ثبت سفارش آسان</b><small>ساده، سریع و راحت</small></div></div><div class="benefit"><div class="bicon">🌷</div><div><b>همراه دردونه‌ها</b><small>با عشق برای کوچولوها</small></div></div></section>
 <section class="wrap" id="products"><div class="sectionHead"><div><h2>محصولات دردونه</h2><p>یک انتخاب قشنگ برای روزهای قشنگ‌تر</p></div><span class="muted" id="productCount"></span></div><div class="tools"><div class="search"><input id="searchInput" type="search" placeholder="اسم محصول مورد نظرت رو جستجو کن..."></div><div class="chips" id="categoryChips"></div></div><div id="productsLoadStatus" class="loadStatus hidden" role="status" aria-live="polite"></div><div class="products" id="productGrid"></div></section>
 <section class="wrap about" id="about"><div><span class="eyebrow">از طرف باران، با عشق 💗</span><h2>پوشاک دردونه؛ برای لحظه‌های شیرین کودکی</h2><p>ما در پوشاک دردونه تلاش می‌کنیم انتخاب لباس برای کوچولوها، تجربه‌ای شیرین و دوست‌داشتنی باشد. مشتریان می‌توانند حساب کاربری بسازند، سفارش‌های خود را ثبت کنند و از کد اختصاصی دردونه برای ورود آسان استفاده کنند؛ پرداخت آنلاین در این نسخه غیرفعال است.</p></div><div class="aboutArt">🧸 🌸 🎈</div></section>
+<section id="productDetailPage" class="wrap productDetailPage hidden" aria-live="polite"></section>
 </main>
-<footer class="footer" id="contact"><div class="wrap"><div class="footerGrid"><div><h3>🎀 پوشاک دردونه (باران)</h3><p>یک فروشگاه کوچک با کلی سلیقه و عشق برای کوچولوهای دوست‌داشتنی. از همراهی شما ممنونیم.</p></div><div><h3>دسترسی سریع</h3><a href="#home">صفحه اصلی</a><a href="#products">همه محصولات</a><a href="#about">درباره ما</a></div><div><h3>ارتباط با ما</h3><p>📱 شماره تماس: 09126040183</p><p>📍 نشانی: خیابان پیروزی،خیابان پورمند،خیابان اندرزگو،پلاک8</p><p></p></div></div><div class="copyright">© تمامی حقوق برای پوشاک دردونه (باران) محفوظ است.</div></div></footer>
+<footer class="footer" id="contact"><div class="wrap"><div class="footerGrid"><div><h3>🎀 پوشاک دردونه (باران)</h3><p>یک فروشگاه کوچک با کلی سلیقه و عشق برای کوچولوهای دوست‌داشتنی. از همراهی شما ممنونیم.</p></div><div><h3>دسترسی سریع</h3><a href="#home">صفحه اصلی</a><a href="#products">همه محصولات</a><a href="#about">درباره ما</a></div><div><h3>ارتباط با ما</h3><p>📱 شماره تماس: به‌زودی</p><p>📍 نشانی: به‌زودی</p><p>📷 شبکه‌های اجتماعی: به‌زودی</p></div></div><div class="copyright">© تمامی حقوق برای پوشاک دردونه (باران) محفوظ است.</div></div></footer>
 
 <!-- Customer account modal -->
 <div class="modalback" id="authModal"><div class="modal"><div class="modalHead"><h2>🎀 حساب کاربری دردونه</h2><button class="close" data-close="authModal">×</button></div>
@@ -97,7 +126,7 @@ function notify(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show
 function friendlyError(error){const m=String(error?.message||error||'');if(/Failed to fetch|NetworkError|AbortError|aborted/i.test(m))return 'ارتباط با فروشگاه برقرار نشد. اینترنت را بررسی کن و دوباره تلاش کن.';if(/row-level security|permission denied|not allowed/i.test(m))return 'در حال حاضر دسترسی به این بخش ممکن نیست. کمی بعد دوباره تلاش کن.';return 'در انجام درخواست مشکلی پیش آمد. لطفاً کمی بعد دوباره تلاش کن.'}
 function normalizePhone(value){let d=String(value||'').replace(/[۰-۹]/g,x=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(x))).replace(/[٠-٩]/g,x=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace(/[^\d+]/g,'');if(d.startsWith('+98'))d='0'+d.slice(3);else if(d.startsWith('0098'))d='0'+d.slice(4);else if(d.startsWith('98')&&d.length===12)d='0'+d.slice(2);return /^09\d{9}$/.test(d)?d:null}
 function setAuthStatus(id,message,type=''){const el=$(id);el.textContent=message;el.className='authStatus'+(type?' '+type:'')}
-function showAuthTab(tab){const login=tab==='login';$('#loginForm').classList.toggle('hidden',!login);$('#registerForm').classList.toggle('hidden',login);$('#showLoginTab').classList.toggle('active',login);$('#showRegisterTab').classList.toggle('active',!login);setAuthStatus('#loginStatus','');setAuthStatus('#registerStatus','');if(!login)setRegisterOtpStatus('در انتظار بررسی و تأیید الگوی OTP توسط SMS.ir هستیم. تا تأیید قالب، هیچ کدی ارسال نمی‌شود.','pending')}
+function showAuthTab(tab){const login=tab==='login';$('#loginForm').classList.toggle('hidden',!login);$('#registerForm').classList.toggle('hidden',login);$('#showLoginTab').classList.toggle('active',login);$('#showRegisterTab').classList.toggle('active',!login);setAuthStatus('#loginStatus','');setAuthStatus('#registerStatus','');if(!login)setRegisterOtpStatus('برای ثبت‌نام، شماره موبایل خود را با پیامک تأیید کنید.','pending')}
 function updateAuthUI(){const signedIn=Boolean(currentCustomer);$('#authBtn').textContent=signedIn?'حساب من':'ورود / ثبت‌نام';$('#authForms').classList.toggle('hidden',signedIn);$('#accountPanel').classList.toggle('hidden',!signedIn);if(signedIn){$('#accountDetails').innerHTML=`نام: <b>${esc(currentCustomer.full_name||'کاربر دردونه')}</b><br>شماره موبایل: <b dir="ltr">${esc(currentCustomer.phone)}</b><br>کد دردونه: <b dir="ltr">${esc(currentCustomer.dardone_code)}</b>`}}
 async function customerAuth(action,payload){const response=await fetch(CUSTOMER_AUTH_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...payload})});let data={};try{data=await response.json()}catch{}if(!response.ok||!data.success)throw new Error(data.error||'ارتباط با سرویس حساب کاربری برقرار نشد.');return data}
 async function applyCustomerSession(data){if(data.session?.access_token&&data.session?.refresh_token){const {error}=await supabase.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});if(error)throw error}currentCustomer=data.customer||null;updateAuthUI()}
@@ -120,7 +149,21 @@ async function sendRegisterOtp(){
   registerOtpRequestedPhone='';registerVerifiedPhone='';registerVerificationToken='';
   $('#registerOtpWrap').classList.add('hidden');
   $('#registerPasswordFields').classList.add('hidden');
-  setRegisterOtpStatus('در انتظار بررسی و تأیید الگوی OTP توسط SMS.ir هستیم. تا تأیید قالب، هیچ کدی ارسال نمی‌شود.','pending');
+  const button=$('#sendRegisterOtpBtn');
+  button.disabled=true;button.textContent='در حال ارسال کد...';
+  setRegisterOtpStatus('در حال ارسال پیامک تأیید...','pending');
+  try{
+    const result=await callOtp('send',phone);
+    registerOtpRequestedPhone=phone;
+    $('#registerOtpWrap').classList.remove('hidden');
+    $('#registerOtpCode').value='';
+    setRegisterOtpStatus(result.message||'کد تأیید پیامکی ارسال شد. تا ۵ دقیقه اعتبار دارد.','ok');
+    $('#registerOtpCode').focus();
+  }catch(error){
+    setRegisterOtpStatus(error.message||'ارسال پیامک انجام نشد. کمی بعد دوباره تلاش کن.','error');
+  }finally{
+    button.disabled=false;button.textContent='ارسال دوباره کد';
+  }
 }
 async function verifyRegisterOtp(){
   const phone=normalizePhone($('#registerPhone').value),code=$('#registerOtpCode').value.trim();
@@ -141,7 +184,7 @@ async function submitRegister(e){
   e.preventDefault();
   const fd=new FormData(e.currentTarget),phone=normalizePhone(fd.get('phone')),password=String(fd.get('password')||''),password2=String(fd.get('password2')||'');
   if(!phone){setAuthStatus('#registerStatus','شماره موبایل معتبر ایران وارد کن؛ مانند 09123456789.','error');return}
-  if(!registerVerificationToken||registerVerifiedPhone!==phone){setAuthStatus('#registerStatus','ثبت‌نام پس از تأیید الگوی OTP در SMS.ir و فعال‌شدن ارسال کد امکان‌پذیر می‌شود.','error');return}
+  if(!registerVerificationToken||registerVerifiedPhone!==phone){setAuthStatus('#registerStatus','ابتدا باید کد پیامک‌شده را تأیید کنی.','error');return}
   if(password.length<8){setAuthStatus('#registerStatus','رمز عبور باید حداقل ۸ کاراکتر باشد.','error');return}
   if(password!==password2){setAuthStatus('#registerStatus','تکرار رمز عبور با رمز اصلی یکسان نیست.','error');return}
   const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='در حال ساخت حساب...';
@@ -156,16 +199,33 @@ async function submitRegister(e){
 }
 async function submitLogin(e){e.preventDefault();const fd=new FormData(e.currentTarget),identifier=String(fd.get('identifier')||'').trim(),password=String(fd.get('password')||'');if(!identifier||!password){setAuthStatus('#loginStatus','شناسه ورود و رمز عبور را وارد کن.','error');return}const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='در حال ورود...';try{const data=await customerAuth('login',{identifier,password});await applyCustomerSession(data);e.currentTarget.reset();notify('با موفقیت وارد حساب شدی 💗');}catch(err){setAuthStatus('#loginStatus',err.message||'ورود انجام نشد.','error')}finally{button.disabled=false;button.textContent='ورود به حساب'}}
 async function restoreCustomer(){if(!supabase)return;const {data:{session}}=await supabase.auth.getSession();if(!session)return;const {data,error}=await supabase.from('customer_profiles').select('phone,dardone_code,full_name').eq('user_id',session.user.id).maybeSingle();if(!error&&data){currentCustomer=data;updateAuthUI()}}
-function fromDbProduct(p){return {id:p.id,name:p.name,price:Number(p.price),stock:Number(p.stock),category:p.category||'سایر',tag:p.tag||'',desc:p.description||'',emoji:'👚',image:p.image_url||''}}
+function fromDbProduct(p){return {id:p.id,name:p.name,price:Number(p.price),stock:Number(p.stock),category:p.category||'سایر',tag:p.tag||'',desc:p.description||'',emoji:'👚',image:p.image_url||'',sizes:Array.isArray(p.sizes)?p.sizes:[],colors:Array.isArray(p.colors)?p.colors:[]}}
 function fromDbOrder(o){return {id:o.id,code:o.code,name:o.buyer_name,phone:o.buyer_phone,address:o.buyer_address,items:Array.isArray(o.items)?o.items:[],total:Number(o.total),status:o.status||'ثبت آزمایشی',date:o.created_at?new Date(o.created_at).toLocaleString('fa-IR'):''}}
 function categories(){return ['همه',...new Set(products.map(p=>p.category||'سایر'))]}
 function renderChips(){$('#categoryChips').innerHTML=categories().map(c=>`<button class="chip ${activeCategory===c?'active':''}" data-category="${esc(c)}">${esc(c)}</button>`).join('')}
 function renderProducts(){const list=products.filter(p=>(activeCategory==='همه'||p.category===activeCategory)&&(`${p.name} ${p.desc} ${p.category}`).toLowerCase().includes(searchText.toLowerCase()));$('#productCount').textContent=`${list.length.toLocaleString('fa-IR')} محصول`;
-$('#productGrid').innerHTML=list.length?list.map(p=>`<article class="product"><div class="productPic">${pic(p)}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}</div><div class="productInfo"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.desc||'')}</div><div class="priceRow"><div class="price">${Number(p.price).toLocaleString('fa-IR')} <small>تومان</small></div><button class="addBtn" data-add="${esc(p.id)}" aria-label="افزودن به سبد">+</button></div><div class="stock">${p.stock>0?`موجودی: ${Number(p.stock).toLocaleString('fa-IR')} عدد`:'ناموجود'}</div></div></article>`).join(''):`<div class="empty">${products.length?'محصولی با این مشخصات پیدا نشد 🌷':'هنوز محصولی ثبت نشده است؛ به‌زودی محصولات دردونه اینجا قرار می‌گیرند 💗'}</div>`;renderChips()}
+$('#productGrid').innerHTML=list.length?list.map(p=>`<article class="product"><button class="productPic" type="button" data-details="${esc(p.id)}" aria-label="مشاهده جزئیات ${esc(p.name)}">${pic(p)}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}</button><div class="productInfo"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.desc||'')}</div><div class="priceRow"><div class="price">${Number(p.price).toLocaleString('fa-IR')} <small>تومان</small></div><button class="addBtn" data-details="${esc(p.id)}" aria-label="مشاهده و انتخاب محصول">جزئیات</button></div><div class="stock">${p.stock>0?`موجودی کل: ${Number(p.stock).toLocaleString('fa-IR')} عدد`:'ناموجود'}</div></div></article>`).join(''):`<div class="empty">${products.length?'محصولی با این مشخصات پیدا نشد 🌷':'هنوز محصولی ثبت نشده است؛ به‌زودی محصولات دردونه اینجا قرار می‌گیرند 💗'}</div>`;renderChips()}
+
+let activeProductDetailId='';
+let detailOwnsHistoryEntry=false;
+const defaultPageTitle=document.title;
+let selectedDetailSize='';
+let selectedDetailColor='';
+function showProductDetailPage(show){['.hero','.benefits','#products','#about','.footer'].forEach(sel=>{const el=$(sel);if(el)el.classList.toggle('hidden',show)});$('#productDetailPage').classList.toggle('hidden',!show);}
+function openProductDetail(id,updateHistory=true){const p=products.find(x=>x.id===id);if(!p)return;activeProductDetailId=id;selectedDetailSize='';selectedDetailColor='';renderProductDetail(p);showProductDetailPage(true);if(updateHistory){history.pushState({dordoneProductId:id},'',`#product-${encodeURIComponent(id)}`);detailOwnsHistoryEntry=true;}else{detailOwnsHistoryEntry=Boolean(history.state?.dordoneProductId===id)}window.scrollTo({top:0,behavior:'smooth'});}
+function closeProductDetail(useHistory=true){if(useHistory&&detailOwnsHistoryEntry&&location.hash.startsWith('#product-')){history.back();return}activeProductDetailId='';detailOwnsHistoryEntry=false;showProductDetailPage(false);document.title=defaultPageTitle;const meta=document.querySelector('meta[name="description"]');if(meta)meta.content='فروشگاه آنلاین پوشاک دردونه (باران)';if(location.hash.startsWith('#product-'))history.replaceState({},'',location.pathname+location.search);window.scrollTo({top:0,behavior:'smooth'});}
+function renderProductDetail(p){
+  if(!p){closeProductDetail(false);return}
+  document.title=`${p.name} | پوشاک دردونه (باران)`;const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=`مشاهده قیمت، عکس، سایزبندی و رنگ‌بندی ${p.name} در پوشاک دردونه.`;
+  const sizes=p.sizes||[],colors=p.colors||[];
+  $('#productDetailPage').innerHTML=`<button class="detailBack" id="backToProducts" type="button">← بازگشت به محصولات</button><div class="detailLayout"><div class="detailPhoto">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="eager">`:`<span class="placeholder">${esc(p.emoji||'👚')}</span>`}</div><div class="detailInfo">${p.tag?`<span class="detailTag">${esc(p.tag)}</span>`:''}<h1>${esc(p.name)}</h1><div class="detailPrice">${Number(p.price).toLocaleString('fa-IR')} <small>تومان</small></div><div class="detailDescription">${esc(p.desc||'توضیحی برای این محصول ثبت نشده است.')}</div><div class="detailStock ${p.stock>0?'':'out'}">${p.stock>0?`● موجودی کل محصول: ${Number(p.stock).toLocaleString('fa-IR')} عدد`:'● این محصول در حال حاضر ناموجود است'}</div><div class="choiceBlock"><div class="choiceTitle">انتخاب سایز</div><div class="choiceOptions">${sizes.length?sizes.map(s=>`<button type="button" class="choiceBtn ${selectedDetailSize===s?'active':''}" data-size="${esc(s)}">${esc(s)}</button>`).join(''):'<span class="choiceEmpty">برای این محصول سایزبندی ثبت نشده است.</span>'}</div></div><div class="choiceBlock"><div class="choiceTitle">انتخاب رنگ</div><div class="choiceOptions">${colors.length?colors.map(c=>`<button type="button" class="choiceBtn ${selectedDetailColor===c?'active':''}" data-color="${esc(c)}">${esc(c)}</button>`).join(''):'<span class="choiceEmpty">برای این محصول رنگ‌بندی ثبت نشده است.</span>'}</div></div><button class="primary detailAdd" id="addDetailToCart" type="button" ${p.stock<1?'disabled':''}>افزودن به سبد خرید</button><div class="detailMeta">موجودی نمایش‌داده‌شده، موجودی کل این محصول است و بین گزینه‌های سایز و رنگ مشترک محاسبه می‌شود.</div></div></div>`;
+}
+function productCartQty(productId){return Object.entries(cart).reduce((sum,[key,qty])=>sum+(key.split('::')[0]===String(productId)?qty:0),0)}
+function cartKey(productId,size='',color=''){return `${productId}::${size||''}::${color||''}`}
 function cartCount(){return Object.values(cart).reduce((a,b)=>a+b,0)}
-function cartTotal(){return Object.entries(cart).reduce((sum,[id,q])=>{const p=products.find(x=>x.id===id);return sum+(p?Number(p.price)*q:0)},0)}
+function cartTotal(){return Object.entries(cart).reduce((sum,[key,qty])=>{const productId=key.split('::')[0],p=products.find(x=>x.id===productId);return sum+(p?Number(p.price)*qty:0)},0)}
 function updateCartBadge(){$('#cartCount').textContent=cartCount().toLocaleString('fa-IR')}
-function renderCart(){const entries=Object.entries(cart).filter(([id,q])=>q>0&&products.some(p=>p.id===id));$('#cartItems').innerHTML=entries.length?entries.map(([id,q])=>{const p=products.find(x=>x.id===id);return `<div class="cartLine"><div class="miniPic">${pic(p,true)}</div><div><b>${esc(p.name)}</b><small>${money(p.price)}</small><div class="qty"><button data-qty="${id}" data-delta="-1">−</button><span>${q.toLocaleString('fa-IR')}</span><button data-qty="${id}" data-delta="1" ${q>=p.stock?'disabled':''}>+</button><button class="remove" data-remove="${id}">حذف</button></div></div><b>${money(p.price*q)}</b></div>`}).join(''):'<div class="empty">سبد خریدت هنوز خالیه 💗</div>';
+function renderCart(){const entries=Object.entries(cart).filter(([key,q])=>q>0&&products.some(p=>p.id===key.split('::')[0]));$('#cartItems').innerHTML=entries.length?entries.map(([key,q])=>{const [id,size='',color='']=key.split('::'),p=products.find(x=>x.id===id),variants=[size?`سایز: ${esc(size)}`:'',color?`رنگ: ${esc(color)}`:''].filter(Boolean).join(' • ');return `<div class="cartLine"><div class="miniPic">${pic(p,true)}</div><div><b>${esc(p.name)}</b><small>${money(p.price)}</small>${variants?`<div class="cartVariant">${variants}</div>`:''}<div class="qty"><button data-qty="${esc(key)}" data-delta="-1">−</button><span>${q.toLocaleString('fa-IR')}</span><button data-qty="${esc(key)}" data-delta="1" ${productCartQty(id)>=p.stock?'disabled':''}>+</button><button class="remove" data-remove="${esc(key)}">حذف</button></div></div><b>${money(p.price*q)}</b></div>`}).join(''):'<div class="empty">سبد خریدت هنوز خالیه 💗</div>';
 $('#cartTotal').textContent=money(cartTotal());$('#checkoutBtn').disabled=!entries.length;$('#checkoutBtn').style.opacity=entries.length?1:.5;updateCartBadge()}
 function openModal(id){$('#'+id).classList.add('show')}
 function closeModal(id){$('#'+id).classList.remove('show')}
@@ -213,6 +273,7 @@ async function loadProductsWithRetry(){
         const fresh=await requestProducts();
         products=fresh;
         renderProducts();
+        if(activeProductDetailId){const freshDetail=products.find(x=>x.id===activeProductDetailId);if(freshDetail)renderProductDetail(freshDetail);else closeProductDetail(false)}
         renderCart();
         setProductsLoadStatus('');
         return true;
@@ -237,9 +298,12 @@ async function loadProductsWithRetry(){
 $('#searchInput').addEventListener('input',e=>{searchText=e.target.value;renderProducts()});
 $('#categoryChips').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;renderProducts()});
 $('#productsLoadStatus').addEventListener('click',e=>{if(e.target.closest('#retryProductsBtn'))loadProductsWithRetry()});
-$('#productGrid').addEventListener('click',e=>{if(e.target.closest('#retryProductsBtn')){loadProductsWithRetry();return}const b=e.target.closest('[data-add]');if(!b)return;const p=products.find(x=>x.id===b.dataset.add);if(!p||p.stock<1){notify('این محصول در حال حاضر ناموجود است.');return}if((cart[p.id]||0)>=p.stock){notify('بیشتر از موجودی نمی‌توانی انتخاب کنی.');return}cart[p.id]=(cart[p.id]||0)+1;updateCartBadge();notify('به سبد خرید اضافه شد 💗')});
+$('#productGrid').addEventListener('click',e=>{if(e.target.closest('#retryProductsBtn')){loadProductsWithRetry();return}const b=e.target.closest('[data-details]');if(b)openProductDetail(b.dataset.details)});
+$('#productDetailPage').addEventListener('click',e=>{if(e.target.closest('#backToProducts')){closeProductDetail();return}const size=e.target.closest('[data-size]'),color=e.target.closest('[data-color]');if(size){selectedDetailSize=size.dataset.size;const p=products.find(x=>x.id===activeProductDetailId);renderProductDetail(p);return}if(color){selectedDetailColor=color.dataset.color;const p=products.find(x=>x.id===activeProductDetailId);renderProductDetail(p);return}if(e.target.closest('#addDetailToCart')){const p=products.find(x=>x.id===activeProductDetailId);if(!p||p.stock<1){notify('این محصول در حال حاضر ناموجود است.');return}if((p.sizes||[]).length&&!selectedDetailSize){notify('لطفاً سایز محصول را انتخاب کن.');return}if((p.colors||[]).length&&!selectedDetailColor){notify('لطفاً رنگ محصول را انتخاب کن.');return}if(productCartQty(p.id)>=p.stock){notify('موجودی کافی برای این محصول وجود ندارد.');return}const key=cartKey(p.id,selectedDetailSize,selectedDetailColor);cart[key]=(cart[key]||0)+1;renderCart();notify('محصول به سبد خرید اضافه شد 💗')}});
+window.addEventListener('popstate',()=>{const match=location.hash.match(/^#product-(.+)$/);if(match){const id=decodeURIComponent(match[1]);if(products.some(p=>p.id===id))openProductDetail(id,false)}else{activeProductDetailId='';detailOwnsHistoryEntry=false;showProductDetailPage(false);document.title=defaultPageTitle;const meta=document.querySelector('meta[name="description"]');if(meta)meta.content='فروشگاه آنلاین پوشاک دردونه (باران)'}});
+$$('.navlinks a').forEach(a=>a.addEventListener('click',()=>{if(activeProductDetailId){activeProductDetailId='';showProductDetailPage(false)}}));
 $('#cartBtn').addEventListener('click',()=>{renderCart();openModal('cartModal')});
-$('#cartItems').addEventListener('click',e=>{const q=e.target.closest('[data-qty]'),r=e.target.closest('[data-remove]');if(q){const id=q.dataset.qty,p=products.find(x=>x.id===id),n=Number(q.dataset.delta);cart[id]=Math.max(0,Math.min(p?.stock||0,(cart[id]||0)+n));if(!cart[id])delete cart[id];renderCart()}if(r){delete cart[r.dataset.remove];renderCart()}});
+$('#cartItems').addEventListener('click',e=>{const q=e.target.closest('[data-qty]'),r=e.target.closest('[data-remove]');if(q){const key=q.dataset.qty,id=key.split('::')[0],p=products.find(x=>x.id===id),n=Number(q.dataset.delta);if(n>0&&productCartQty(id)>=Number(p?.stock||0)){notify('موجودی کافی نیست.');return}cart[key]=Math.max(0,Math.min(Number(p?.stock||0),Number(cart[key]||0)+n));if(!cart[key])delete cart[key];renderCart()}if(r){delete cart[r.dataset.remove];renderCart()}});
 $('#authBtn').addEventListener('click',()=>{updateAuthUI();openModal('authModal');if(!currentCustomer)showAuthTab('login')});
 $('#showLoginTab').addEventListener('click',()=>showAuthTab('login'));
 $('#showRegisterTab').addEventListener('click',()=>showAuthTab('register'));
@@ -251,11 +315,11 @@ $('#loginForm').addEventListener('submit',submitLogin);
 $('#logoutBtn').addEventListener('click',async()=>{try{await supabase.auth.signOut();currentCustomer=null;updateAuthUI();closeModal('authModal');notify('از حساب خارج شدی.')}catch(err){notify('خروج انجام نشد: '+friendlyError(err))}});
 $('#copyDardoneCode').addEventListener('click',async()=>{if(!currentCustomer?.dardone_code)return;try{await navigator.clipboard.writeText(currentCustomer.dardone_code);notify('کد دردونه کپی شد.')}catch{notify('کپی خودکار ممکن نیست؛ کد را دستی یادداشت کن.')}});
 $('#checkoutBtn').addEventListener('click',()=>{if(!cartCount())return;closeModal('cartModal');if(!currentCustomer){openModal('authModal');showAuthTab('login');setAuthStatus('#loginStatus','برای ثبت سفارش ابتدا وارد حساب شو یا ثبت‌نام کن.','error');return}$('#checkoutCustomerPhone').textContent=currentCustomer.phone;$('#checkoutBuyerName').value=currentCustomer.full_name||'';openModal('checkoutModal')});
-$('#checkoutForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),phone=currentCustomer?.phone,items=Object.entries(cart).filter(([,qty])=>qty>0).map(([id,qty])=>({id,qty}));if(!currentCustomer||!phone){notify('برای ثبت سفارش باید وارد حساب کاربری شوی.');openModal('authModal');return}if(!items.length){notify('سبد خرید خالی است.');return}const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='در حال ثبت سفارش...';try{const {data,error}=await supabase.rpc('place_dardone_order',{p_buyer_name:String(fd.get('name')).trim(),p_buyer_phone:phone,p_buyer_address:String(fd.get('address')).trim(),p_items:items});if(error)throw error;cart={};await loadProductsWithRetry();renderCart();f.reset();closeModal('checkoutModal');notify('سفارش آزمایشی ثبت شد. کد سفارش: '+(data?.code||'ثبت شد'))}catch(err){notify('ثبت سفارش انجام نشد: '+friendlyError(err))}finally{submit.disabled=false;submit.textContent='ثبت سفارش آزمایشی'}});
+$('#checkoutForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),phone=currentCustomer?.phone,items=Object.entries(cart).filter(([,qty])=>qty>0).map(([key,qty])=>{const [id,size='',color='']=key.split('::');return {id,qty,size,color}});if(!currentCustomer||!phone){notify('برای ثبت سفارش باید وارد حساب کاربری شوی.');openModal('authModal');return}if(!items.length){notify('سبد خرید خالی است.');return}const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='در حال ثبت سفارش...';try{const {data,error}=await supabase.rpc('place_dardone_order',{p_buyer_name:String(fd.get('name')).trim(),p_buyer_phone:phone,p_buyer_address:String(fd.get('address')).trim(),p_items:items});if(error)throw error;cart={};await loadProductsWithRetry();renderCart();f.reset();closeModal('checkoutModal');notify('سفارش آزمایشی ثبت شد. کد سفارش: '+(data?.code||'ثبت شد'))}catch(err){notify('ثبت سفارش انجام نشد: '+friendlyError(err))}finally{submit.disabled=false;submit.textContent='ثبت سفارش آزمایشی'}});
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
 $$('.modalback').forEach(back=>back.addEventListener('click',e=>{if(e.target===back)back.classList.remove('show')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modalback.show').forEach(m=>m.classList.remove('show'))});
-async function init(){renderCart();updateAuthUI();if(supabase){try{await restoreCustomer()}catch{/* A session restore issue must not block product loading. */}}await loadProductsWithRetry()}
+async function init(){renderCart();updateAuthUI();if(supabase){try{await restoreCustomer()}catch{/* A session restore issue must not block product loading. */}}await loadProductsWithRetry();const match=location.hash.match(/^#product-(.+)$/);if(match){const id=decodeURIComponent(match[1]);if(products.some(p=>p.id===id))openProductDetail(id,false)}}
 init();
 })();
 </script>
